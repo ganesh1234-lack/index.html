@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Campus Connect</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+/* ===== Reset & Base ===== */
+*{box-sizing:border-box;scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg,#eef6fb,#ffffff);
+  color:#222;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== Header ===== */
+header{
+  background: linear-gradient(90deg,#0f766e,#10b981);
+  color:#fff;
+  padding:18px 20px;
+  text-align:center;
+  font-size:26px;
+  letter-spacing:1px;
+  box-shadow:0 6px 18px rgba(16,185,129,0.12);
+}
+
+/* ===== Navbar ===== */
+nav{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px;
+  padding:8px;
+  background:#0f172a;
+}
+nav a{
+  color:#e6eef0;
+  padding:10px 14px;
+  text-decoration:none;
+  border-radius:8px;
+  transition:all .2s ease;
+  font-weight:600;
+}
+nav a:hover{
+  transform:translateY(-3px);
+  background: rgba(255,255,255,0.06);
+  box-shadow:0 6px 14px rgba(2,6,23,0.2);
+}
+
+/* ===== Page Container ===== */
+.container{
+  max-width:1050px;
+  margin:22px auto;
+  padding:20px;
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 8px 30px rgba(2,6,23,0.06);
+  display:none;
+  animation:fadeIn .36s ease;
+}
+.container.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Section Colors (accent left border) ===== */
+.section-accent{border-left:6px solid #10b981;padding-left:14px}
+.section-yellow{border-left:6px solid #f59e0b;padding-left:14px}
+.section-blue{border-left:6px solid #3b82f6;padding-left:14px}
+.section-purple{border-left:6px solid #8b5cf6;padding-left:14px}
+
+/* ===== Text / Typography ===== */
+h2{margin-top:0;color:#0b3140}
+p, li, td, th{line-height:1.5}
+ul{padding-left:18px}
+
+/* ===== Buttons & Inputs ===== */
+button,input[type="submit"]{
+  background:#10b981;color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600;
+  transition:transform .14s ease,box-shadow .14s ease;
+}
+button:hover,input[type="submit"]:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(16,185,129,0.18)}
+input[type="text"],input[type="email"],input[type="password"],textarea, input[type="date"]{
+  width:100%;padding:9px;border-radius:8px;border:1px solid #d6e6ea;margin-top:6px;
+}
+
+/* ===== Tables ===== */
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:10px;border:1px solid #e6eef0;text-align:left}
+th{background:#0f766e;color:#fff}
+tr:hover{background:#fbfdfc}
+
+/* WhatsApp / Email buttons in table */
+.fa-btn {
+  display:inline-block;
+  background:#25D366;
+  color:#fff;
+  padding:6px 8px;
+  border-radius:6px;
+  text-decoration:none;
+  margin-right:6px;
+  font-weight:600;
+}
+.email-btn {
+  display:inline-block;
+  background:#0f766e;
+  color:#fff;
+  padding:6px 8px;
+  border-radius:6px;
+  text-decoration:none;
+  font-weight:600;
+}
+
+/* ===== Footer ===== */
+footer{text-align:center;padding:12px;background:#0b1320;color:#dbeafe;border-top:4px solid #10b981;border-radius:0 0 12px 12px;margin-top:18px}
+
+/* ===== Login Page ===== */
+#loginPage{
+  display:flex;align-items:center;justify-content:center;height:100vh;background:linear-gradient(120deg,#0f766e,#10b981);
+}
+#loginBox{
+  background:#fff;color:#0b3140;padding:28px;border-radius:12px;box-shadow:0 18px 40px rgba(2,6,23,0.2);width:360px;text-align:center;
+}
+#loginBox h2{margin:4px 0 10px}
+#loginBox input{width:260px;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #e6eef0}
+#loginBox .muted{color:#6b7280;font-size:13px}
+
+/* ===== Responsive ===== */
+@media (max-width:700px){
+  header{font-size:20px;padding:14px}
+  nav a{padding:10px 10px;font-size:14px}
+  #loginBox{width:92%}
+  .container{margin:12px 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div id="loginBox" role="dialog" aria-labelledby="loginTitle">
+    <h2 id="loginTitle">🔐 Campus Connect</h2>
+    <p class="muted">Enter your Roll No to access the student portal.</p>
+    <input id="passkey" type="password" placeholder="Enter Roll No (e.g. student07)" aria-label="passkey" />
+    <div style="height:10px"></div>
+    <button onclick="checkLogin()">Login</button>
+    <p id="error" style="color:#ef4444;display:none;margin-top:10px">Incorrect Roll No — try again.</p>
+    <p style="margin-top:12px;font-size:13px;color:#6b7280">Tip: The passkey provided by your instructor.</p>
+  </div>
+</div>
+
+<!-- MAIN PORTAL (hidden until login) -->
+<div id="portal" style="display:none">
+  <header>Campus Connect</header>
+
+  <nav aria-label="Main navigation">
+    <a href="#home" onclick="showSection('home')">Home</a>
+    <a href="#notices" onclick="showSection('notices')">Notices</a>
+    <a href="#timetable" onclick="showSection('timetable')">Timetable</a>
+    <a href="#materials" onclick="showSection('materials')">Materials</a>
+    <a href="#feedback" onclick="showSection('feedback')">Feedback</a>
+    <a href="#faculty" onclick="showSection('faculty')">Faculty</a>
+    <a href="#attendance" onclick="showSection('attendance')">Attendance</a>
+    <a href="#events" onclick="showSection('events')">Events</a>
+    <a href="#fees" onclick="showSection('fees')">Fee Details</a>
+    <a href="#hostel" onclick="showSection('hostel')">Hostel</a>
+  </nav>
+
+  <!-- HOME -->
+  <div id="home" class="container active section-accent" role="region" aria-labelledby="homeTitle">
+    <h2 id="homeTitle">Welcome to Campus Connect 🎓</h2>
+    <p>Campus Connect brings essential campus services into one place — notices, study materials, feedback, faculty contacts, attendance overview, events & fee details. This offline demo uses a single passkey and runs locally on your laptop.</p>
+  </div>
+
+  <!-- NOTICES (10 notices) -->
+  <div id="notices" class="container section-yellow" role="region" aria-labelledby="noticesTitle">
+    <h2 id="noticesTitle">📢 Latest Notices</h2>
+    <ul>
+      <li>Semester 1 Exams start from November 5th.</li>
+      <li>Hackathon registrations open till October 25th.</li>
+      <li>Library timings extended till 8 PM.</li>
+      <li>Workshop on AI & ML – October 30th, Seminar Hall 2.</li>
+      <li>New buses added for Kakinada and Rajahmundry routes.</li>
+      <li>Internal assessments start from October 20th.</li>
+      <li>Guest lecture on Cloud Computing – Nov 2.</li>
+      <li>Sports trials for football & cricket on Oct 28.</li>
+      <li>Submission deadline for mini projects extended to Nov 1.</li>
+      <li>Campus health camp on Nov 10 (free checkups).</li>
+    </ul>
+  </div>
+
+  <!-- TIMETABLE (Mon-Fri, 6 periods) -->
+  <div id="timetable" class="container section-blue" role="region" aria-labelledby="timetableTitle">
+    <h2 id="timetableTitle">📅 Weekly Timetable (Mon–Fri, 6 periods)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Day</th><th>9–10</th><th>10–11</th><th>11–12</th><th>12–1</th><th>2–3</th><th>3–4</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Monday</td><td>C Programming</td><td>Data Structures</td><td>DBMS</td><td>Break</td><td>Operating Systems</td><td>Web Development</td></tr>
+        <tr><td>Tuesday</td><td>Python</td><td>C Programming</td><td>Computer Networks</td><td>Break</td><td>Data Structures</td><td>Lab</td></tr>
+        <tr><td>Wednesday</td><td>Mathematics</td><td>DBMS</td><td>Operating Systems</td><td>Break</td><td>AI & ML</td><td>Project Lab</td></tr>
+        <tr><td>Thursday</td><td>Data Structures</td><td>Python</td><td>Web Development</td><td>Break</td><td>Computer Networks</td><td>Seminar</td></tr>
+        <tr><td>Friday</td><td>AI & ML</td><td>Operating Systems</td><td>C Programming</td><td>Break</td><td>DBMS</td><td>Workshop</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- MATERIALS -->
+  <div id="materials" class="container section-blue" role="region" aria-labelledby="materialsTitle">
+    <h2 id="materialsTitle">📘 Study Materials</h2>
+    <ol>
+      <li><a href="#" title="Download C Programming Notes">C Programming Notes (PDF)</a></li>
+      <li><a href="#" title="Download Data Structures Notes">Data Structures Notes (PDF)</a></li>
+      <li><a href="#" title="Download DBMS Notes">DBMS Notes (PDF)</a></li>
+      <li><a href="#" title="Computer Networks Slides">Computer Networks Slides (PPT)</a></li>
+      <li><a href="#" title="Operating Systems Notes">Operating Systems Notes (PDF)</a></li>
+      <li><a href="#" title="Python Programming Notes">Python Programming Notes (PDF)</a></li>
+      <li><a href="#" title="Web Development Basics">Web Development Basics (PDF)</a></li>
+      <li><a href="#" title="AI & ML Intro">AI & ML Introduction (PDF)</a></li>
+    </ol>
+    <p style="margin-top:10px;color:#475569;font-size:13px">Tip: Replace the <code>#</code> links with real file paths or URLs if you host PDFs later.</p>
+  </div>
+
+  <!-- FEEDBACK -->
+  <div id="feedback" class="container section-accent" role="region" aria-labelledby="feedbackTitle">
+    <h2 id="feedbackTitle">📝 Feedback</h2>
+    <form onsubmit="alert('Feedback submitted (demo).'); return false;">
+      <label for="fname">Name</label><br>
+      <input id="fname" type="text" required placeholder="Your name" /><br><br>
+      <label for="femail">Email</label><br>
+      <input id="femail" type="email" required placeholder="your.email@example.com" /><br><br>
+      <label for="fmsg">Feedback</label><br>
+      <textarea id="fmsg" rows="5" required placeholder="Write your feedback here..."></textarea><br><br>
+      <input type="submit" value="Submit Feedback" />
+    </form>
+  </div>
+
+  <!-- FACULTY (table, 8 members, dummy WhatsApp & Email) -->
+  <div id="faculty" class="container section-purple" role="region" aria-labelledby="facultyTitle">
+    <h2 id="facultyTitle">👩‍🏫 Contact Faculty for Doubts</h2>
+    <table aria-describedby="facultyTitle">
+      <thead>
+        <tr><th>Name</th><th>Subject</th><th>Phone</th><th>WhatsApp</th><th>Email</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Dr. S. Reddy</td>
+          <td>C Programming</td>
+          <td>+91 9876543210</td>
+          <td><a class="fa-btn" href="https://wa.me/919876543210" target="_blank">WhatsApp</a></td>
+          <td><a class="email-btn" href="mailto:reddy@aditya.edu.in">Email</a></td>
+        </tr>
+        <tr>
+          <td>Ms. P. Latha</td>
+          <td>Data Structures</td>
+          <td>+91 9876501234</td>
+          <td><a class="fa-btn" href="https://wa.me/919876501234" target="_blank">WhatsApp</a></td>
+          <td><a class="email-btn" href="mailto:latha@aditya.edu.in">Email</a></td>
+        </tr>
+        <tr>
+          <td>Mr. K. Ravi</td>
+          <td>DBMS</td>
+          <td>+91 9876543221</td>
+          <td><a class="fa-btn" href="https://wa.me/919876543221" target="_blank">WhatsApp</a></td>
+          <td><a class="email-btn" href="mailto:ravi@aditya.edu.in">Email</a></td>
+        </tr>
+        <tr>
+          <td>Mrs. D. Sneha</td>
+          <td>Python</td>
+          <td>+91 9876543232</td>
+          <td><a class="fa-btn" href="https://wa.me/919876543232" target="_blank">WhatsApp</a></td>
+          <td><a class="email-btn" href="mailto:sneha@aditya.edu.in">Email</a></td>
+        </tr>
+        <tr>
+          <td>Mr. A. Kumar</td>
+          <td>Web Development</td>
+          <td>+91 9876543243</td>
+          <td><a class="fa-btn" href="https://wa.me/919876543243" target="_blank">WhatsApp</a></td>
+          <td><a class="email-btn" href="mailto:kumar@aditya.edu.in">Email</a></td>
+        </tr>
+        <tr>
+          <td>Mrs. B. Priya</td>
+          <td>Operating Systems</td>
+          <td>+91 9876543254</td>
+          <td><a class="fa-btn" href="https://wa.me/919876543254" target="_blank">WhatsApp</a></td>
+          <td><a class="email-btn" href="mailto:priya@aditya.edu.in">Email</a></td>
+        </tr>
+        <tr>
+          <td>Dr. M. Kiran</td>
+          <td>AI & ML</td>
+          <td>+91 9876543265</td>
+          <td><a class="fa-btn" href="https://wa.me/919876543265" target="_blank">WhatsApp</a></td>
+          <td><a class="email-btn" href="mailto:kiran@aditya.edu.in">Email</a></td>
+        </tr>
+        <tr>
+          <td>Mr. R. Varun</td>
+          <td>Computer Networks</td>
+          <td>+91 9876543266</td>
+          <td><a class="fa-btn" href="https://wa.me/919876543266" target="_blank">WhatsApp</a></td>
+          <td><a class="email-btn" href="mailto:varun@aditya.edu.in">Email</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="margin-top:10px;color:#475569;font-size:13px">Click WhatsApp or Email to contact the faculty (demo links).</p>
+  </div>
+
+  <!-- ATTENDANCE (subject-wise + overall) -->
+  <div id="attendance" class="container section-blue" role="region" aria-labelledby="attendanceTitle">
+    <h2 id="attendanceTitle">📊 Attendance Overview (Subject-wise)</h2>
+    <table>
+      <thead><tr><th>Subject</th><th>Lectures Held</th><th>Lectures Attended</th><th>Attendance %</th></tr></thead>
+      <tbody>
+        <tr><td>C Programming</td><td>40</td><td>36</td><td>90.0%</td></tr>
+        <tr><td>Data Structures</td><td>42</td><td>37</td><td>88.1%</td></tr>
+        <tr><td>DBMS</td><td>38</td><td>34</td><td>89.5%</td></tr>
+        <tr><td>Operating Systems</td><td>40</td><td>35</td><td>87.5%</td></tr>
+        <tr><td>Web Development</td><td>30</td><td>28</td><td>93.3%</td></tr>
+        <tr><td>Computer Networks</td><td>36</td><td>33</td><td>91.7%</td></tr>
+        <tr><td>AI & ML</td><td>32</td><td>29</td><td>90.6%</td></tr>
+        <tr><th>Overall</th><th>298</th><th>272</th><th>91.3%</th></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:#475569;margin-top:8px">Overall attendance is calculated as (Total Attended / Total Held) × 100 — demo values shown.</p>
+  </div>
+
+  <!-- EVENTS (10 total) -->
+  <div id="events" class="container section-accent" role="region" aria-labelledby="eventsTitle">
+    <h2 id="eventsTitle">🏆 Events & Tournaments</h2>
+    <ol>
+      <li>Inter-College Coding Clash — Nov 12</li>
+      <li>Annual Sports Meet — Dec 2–4</li>
+      <li>Basketball Tournament — Nov 20</li>
+      <li>Tech Talk: Cloud Computing — Oct 28</li>
+      <li>Hackweek Mini Challenges — Weekly Saturday</li>
+      <li>Cricket Friendly — Oct 25</li>
+      <li>College Marathon — Nov 15</li>
+      <li>Robotics Workshop — Nov 8</li>
+      <li>Debate Competition — Nov 22</li>
+      <li>Design Sprint — Nov 28</li>
+    </ol>
+    <p style="font-size:13px;color:#475569">Organizers: Student Activities Committee. Contact the coordinator for registrations.</p>
+  </div>
+
+  <!-- FEE DETAILS -->
+  <div id="fees" class="container section-yellow" role="region" aria-labelledby="feesTitle">
+    <h2 id="feesTitle">💰 Fee Details</h2>
+    <p>Summary of the latest fee schedule for demo purposes. Replace / update with real values as needed.</p>
+    <table>
+      <thead><tr><th>Item</th><th>Due Date</th><th>Amount (INR)</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Tuition Fee (Semester)</td><td>2025-11-01</td><td>45,000</td><td>Pending</td></tr>
+        <tr><td>Exam Fee</td><td>2025-10-20</td><td>1,200</td><td>Paid</td></tr>
+        <tr><td>Library Fee</td><td>2025-11-10</td><td>500</td><td>Pending</td></tr>
+        <tr><td>Development Fee</td><td>2025-11-01</td><td>2,000</td><td>Pending</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:8px;font-size:13px;color:#475569">Tip: For an offline demo, you can mark "Paid" manually or add localStorage logic later.</p>
+  </div>
+
+  <!-- HOSTEL (after fees) -->
+  <div id="hostel" class="container section-purple" role="region" aria-labelledby="hostelTitle">
+    <h2 id="hostelTitle">🏠 Hostel Information</h2>
+
+    <h3>1️⃣ Management</h3>
+    <p>Hostel Warden: <strong>Mr. Ramesh Kumar</strong><br>Contact: <strong>+91 9876500001</strong><br>Email: <a href="mailto:warden@aditya.edu.in">warden@aditya.edu.in</a></p>
+
+    <h3>2️⃣ Out Pass</h3>
+    <p>Submit an out-pass request (demo):</p>
+    <form onsubmit="alert('Out pass request submitted (demo).'); return false;">
+      <label>Name</label><br><input type="text" required placeholder="Your name"><br><br>
+      <label>From Date</label><br><input type="date" required><br><br>
+      <label>To Date</label><br><input type="date" required><br><br>
+      <label>Reason</label><br><textarea required placeholder="Reason for out pass"></textarea><br><br>
+      <input type="submit" value="Request Out Pass">
+    </form>
+
+    <h3 style="margin-top:18px">3️⃣ Complaint Box</h3>
+    <p>Submit hostel related complaints (demo):</p>
+    <form onsubmit="alert('Complaint submitted (demo).'); return false;">
+      <textarea rows="4" required placeholder="Describe your complaint..."></textarea><br><br>
+      <input type="submit" value="Submit Complaint">
+    </form>
+  </div>
+
+  <footer>© 2025 Campus Connect | Built by Students</footer>
+</div>
+
+<script>
+/* LOGIN */
+function checkLogin(){
+  const val = document.getElementById('passkey').value.trim();
+  const error = document.getElementById('error');
+  if(val === 'student07'){
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('portal').style.display = 'block';
+    // show home by default
+    showSection('home');
+  } else {
+    // show inline error in login box (if present)
+    // original login box in this version uses the error element; show alert fallback
+    try {
+      if(document.getElementById('error')) {
+        document.getElementById('error').style.display = 'block';
+        setTimeout(()=>document.getElementById('error').style.display='none',2200);
+      }
+    } catch(e) {
+      alert('Incorrect Roll No — try again.');
+    }
+  }
+}
+
+/* NAVIGATION: show/hide sections */
+function showSection(id){
+  const sections = document.querySelectorAll('.container');
+  sections.forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el) el.classList.add('active');
+  // small scroll to top for better view on mobile
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* Optional: support Enter key on login */
+document.getElementById('passkey').addEventListener('keyup', function(e){
+  if(e.key === 'Enter') checkLogin();
+});
+</script>
+</body>
+</html>
